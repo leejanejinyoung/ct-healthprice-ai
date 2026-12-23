@@ -1,0 +1,6 @@
+# Local demo and offline regression tests, Python 3.12
+numpy==1.26.4
+altair==5.5.0
+duckdb==0.10.3
+pandas==2.2.3
+streamlit==1.32.2

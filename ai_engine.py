@@ -11,6 +11,7 @@ import os
 import re
 import json
 from pathlib import Path
+from privacy import NOTICE, contains_identifier
 from openai import OpenAI
 from dotenv import load_dotenv
 from query_tools import (
@@ -851,6 +852,8 @@ def ask_ai(question, state=None):
         state = create_conversation_state()
 
     state["pricing_results"] = []
+    if contains_identifier(question):
+        return NOTICE
     scoped = _file_turn(question, state)
     if scoped is not None:
         return scoped
@@ -927,6 +930,7 @@ def ask_ai(question, state=None):
             instructions=turn_instructions,
             tools=tools,
             input=messages,
+            store=False,
             tool_choice="auto",
             parallel_tool_calls=False
         )

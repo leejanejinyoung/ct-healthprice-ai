@@ -169,5 +169,22 @@ class Clarification(unittest.TestCase):
         self.assertIn("HCPCS G0121", self.api.call_args.kwargs["instructions"])
 
 
+    def test_privacy_before_routing(self):
+        from privacy import NOTICE
+        self.state["pending_selection"] = [{"plan_name": "Commercial"}]
+        self.state["pricing_results"] = ["previous"]
+        self.assertEqual(self.ask("My member ID is TEST-ONLY", self.state), NOTICE)
+        self.assertEqual(self.state["pricing_results"], [])
+        self.assertEqual(self.state["pending_selection"][0]["plan_name"], "Commercial")
+        self.api.assert_not_called()
+        self.db.search_procedure.assert_not_called()
+
+    def test_model_storage_disabled(self):
+        self.ask("How much does a screening mammogram cost?", self.state)
+        self.api.assert_called()
+        for request in self.api.call_args_list:
+            self.assertIs(request.kwargs["store"], False)
+
+
 if __name__ == "__main__":
     unittest.main()

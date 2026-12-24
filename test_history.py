@@ -137,3 +137,13 @@ class History(unittest.TestCase):
             card=ui.markdown.call_args.args[0]
             self.assertIn("Milford Hospital",card.split("<details>")[0])
             self.assertNotIn("Source address",card)
+
+    def test_private_input_stays_out_of_chat(self):
+        from privacy import NOTICE
+        self.send("MRI")
+        self.send("My member ID is TEST-ONLY")
+        self.assertEqual(self.calls, ["MRI"])
+        self.assertIn(NOTICE, [w.value for w in self.a.warning])
+        self.assertNotIn("TEST-ONLY", str(self.a.session_state["chats"]))
+        self.send("1")
+        self.assertEqual(self.calls, ["MRI", "1"])

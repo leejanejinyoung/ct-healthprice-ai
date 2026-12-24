@@ -25,3 +25,32 @@ deploy*
 .DS_Store
 .idea/
 .vscode/
+
+# Private keys and credentials
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*
+*.ppk
+*.pfx
+*.jks
+*.der
+.netrc
+credentials
+secrets.*
+*.htpasswd*
+# Local pilot authentication, deployment and backup material
+gateway.py
+login.html
+signin/
+ct-pilot-login*
+install.sh
+*.service
+*.bak
+*.backup*
+*.old
+*~
+backups/
+*.dump
+*.tar*
+*.7z

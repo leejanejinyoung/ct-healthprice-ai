@@ -73,7 +73,7 @@ Stop the demo with Ctrl+C and run the offline tests.
 python -m unittest discover -v
 ```
 
-The 45 tests cover procedure clarification, conversation history, hospital selection, care settings and the five demo plans. They check application behavior using controlled examples. They cannot establish the accuracy of every published hospital record.
+The offline tests cover privacy checks, procedure clarification, conversation history, hospital selection, care settings and the five demo plans. They check application behavior using controlled examples. They cannot establish the accuracy of every published hospital record.
 
 ## What the pilot covers
 

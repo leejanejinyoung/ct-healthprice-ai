@@ -3,6 +3,7 @@ import csv
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from privacy import NOTICE, contains_identifier
 from time import perf_counter
 
 import streamlit as st
@@ -228,6 +229,7 @@ html {font-size:SIZEVALUE}
 }
 </style>""".replace("SIZEVALUE","125%" if large else "100%"),unsafe_allow_html=True)
 
+st.caption("Some procedure questions and matching records are sent to OpenAI. Leave out personal details.")
 st.button("Search hospital medication prices", on_click=med.open_med, use_container_width=True)
 selected = None
 if not messages:
@@ -299,6 +301,9 @@ typed = st.chat_input("Choose or cancel" if waiting else
                       "Ask about prices", key=f"prompt_{cid}")
 prompt = typed or selected
 if prompt and prompt.strip():
+    if contains_identifier(prompt):
+        st.warning(NOTICE)
+        st.stop()
     if typed and not waiting and med.chat_term(typed):
         med.open_med(med.chat_term(typed))
         st.rerun()

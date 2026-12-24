@@ -1,5 +1,6 @@
 """Local CT HealthPrice AI medication preview. Launch with streamlit run."""
 from pathlib import Path
+from privacy import NOTICE, contains_identifier
 from collections import namedtuple
 import re
 import duckdb
@@ -382,12 +383,22 @@ a.med-up:focus-visible{outline:4px solid #d58400;outline-offset:2px}
     if not rows:
         st.warning("No eligible entries found.")
         return
+    rejected = st.session_state.pop("med_rejected", False)
+    if rejected:
+        st.session_state.pop("med_query", None)
+        st.warning(NOTICE)
     with st.form("lookup"):
         name=st.text_input("Medication name or exact NDC",placeholder="Try Tylenol, Advil or insulin glargine",max_chars=100,key="med_query")
         opts=[None]+sorted(sources,key=lambda x:(sources[x],x))
         labels=["All source files"]+[sources[k]+" · "+k for k in opts[1:]]
         src=opts[labels.index(st.selectbox("Hospital source file",labels,key="med_source"))]
-        if st.form_submit_button("Find prices",use_container_width=True):
+        if st.form_submit_button("Find prices",use_container_width=True) and not rejected:
+            # Exact printed NDCs stay in the local medication search.
+            code = re.sub(r"^ndc\s*[:#]?\s*", "", name.strip(), flags=re.I)
+            if not comparison_key(code) and contains_identifier(name):
+                st.session_state.pop("request_med", None)
+                st.session_state.med_rejected = True
+                st.rerun()
             st.session_state.request_med=(name,src)
             st.session_state.pop("form_med",None)
             reset_form()
